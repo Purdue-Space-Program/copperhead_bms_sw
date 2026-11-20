@@ -69,3 +69,7 @@ Makefile
 
 # macos specific file
 .DS_Store
+
+# documentation for my use
+documentation/
+*.md
