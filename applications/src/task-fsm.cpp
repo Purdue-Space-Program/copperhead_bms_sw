@@ -26,7 +26,7 @@ bool redlineCheck(QueueHandle_t voltageQueue, QueueHandle_t currentQueue);
 void vTaskFSM(void* parameters)
 {
 	static state currentState = SAFE; // init to safe
-	static state nextState;
+	[[maybe_unused]] static state nextState;
 
 	QueueHandle_t redlineVoltageQueue = xQueueCreate(REDLINE_QUEUE_SIZE, sizeof(double));
 	QueueHandle_t redlineCurrentQueue = xQueueCreate(REDLINE_QUEUE_SIZE, sizeof(double));
