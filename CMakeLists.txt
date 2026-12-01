@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 
 ## Default target
-if(NOT "${TARGET}")
+# `TARGET` must be quoted: unquoted, it is the `if(TARGET ...)` keyword.
+if(NOT DEFINED TARGET OR "${TARGET}" STREQUAL "")
   set(TARGET "STM32C031" CACHE STRING "Build target")
 endif()
 
@@ -19,8 +20,7 @@ if("${TARGET}" STREQUAL "Native")
   set(CMAKE_CXX_FLAGS_RELEASE "-Os -g0")
 
   set(CMAKE_CXX_FLAGS
-      "${CMAKE_CXX_FLAGS}
-          -fno-rtti -fno-exceptions -fno-threadsafe-statics -std=c++17"
+      "${CMAKE_CXX_FLAGS} -fno-rtti -fno-exceptions -fno-threadsafe-statics"
     )
   set(TOOLCHAIN_LINK_LIBRARIES "${TOOLCHAIN_LINK_LIBRARIES} m pthread rt")
 else()

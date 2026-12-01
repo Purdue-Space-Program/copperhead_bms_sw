@@ -40,8 +40,6 @@ void vTaskFSM(void* parameters)
 	xTaskCreateStatic((TaskFunction_t)vTaskTelemSender, "this guy sends telemetry", TASK_STACK_SIZE, telemQueue,
 	                  vTaskTelemSenderPriority, telemSenderStack, &telemSenderTCB);
 
-	StaticTask_t commandListenerTCB;
-	StackType_t commandListenerStack[TASK_STACK_SIZE];
 	xTaskCreateStatic((TaskFunction_t)vTaskFSM, "FSM Manager", TASK_STACK_SIZE, commandQueue, vTaskTelemSenderPriority,
 	                  telemSenderStack, &telemSenderTCB);
 
@@ -83,7 +81,7 @@ void vTaskFSM(void* parameters)
 		}
 
 		// === compute next state ===
-		if (redlineCheck(redlineVoltageQueue, redlineVoltageQueue))
+		if (redlineCheck(redlineVoltageQueue, redlineCurrentQueue))
 		{
 			nextState = FAULT;
 		}
@@ -118,13 +116,11 @@ void dischargeRoutine(void)
 std::optional<commandPacket> dequeueCommand(QueueHandle_t commandQueue)
 {
 	commandPacket newCommand;
-	xQueueReceive(commandQueue, &newCommand, 25);
-
-	if (1)
+	if (xQueueReceive(commandQueue, &newCommand, pdMS_TO_TICKS(kCommandWaitMs)) != pdPASS)
 	{
-		return std::optional<commandPacket>{newCommand};
+		return std::nullopt;
 	}
-	return std::nullopt;
+	return std::optional<commandPacket>{newCommand};
 }
 
 bool redlineCheck(QueueHandle_t voltageQueue, QueueHandle_t currentQueue)

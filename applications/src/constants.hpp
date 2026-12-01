@@ -1,5 +1,12 @@
+#pragma once
+
+#include <cstdint>
+
 // SOFTWARE CONSTANTS
 #define TASK_STACK_SIZE 512
+
+// how long the FSM loop blocks on the command queue each pass, in ticks (ms)
+constexpr uint32_t kCommandWaitMs = 25;
 
 #define COMMAND_QUEUE_SIZE 64
 #define TELEM_QUEUE_SIZE 64

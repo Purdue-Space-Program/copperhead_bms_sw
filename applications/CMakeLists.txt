@@ -1,50 +1,48 @@
 # Usage:
 #
 # ```cmake
-# add_app(bruh src...)
+# add_app(<app_name> <source files>)
 # ```
 #
-# `<app_name>` should be the the directory name
-
-#cmake_minimum_required(VERSION 3.28)
-#project(flight_sw)
+# `<app_name>` should be the directory name. Source paths are relative to that
+# directory.
 
 function(add_app name)
   message("Adding application: \"${name}\"")
 
-  add_executable(${name}
-        ${CMAKE_CURRENT_SOURCE_DIR}/${name}/${ARGN}
+  list(TRANSFORM ARGN PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/${name}/")
+  add_executable(${name} ${ARGN})
+
+  target_include_directories(${name} PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/${name}"
     )
 
-  target_include_directories(${name} INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/${name}
-    )
-
-  target_link_libraries(${name} etl freertos_kernel)
+  target_link_libraries(${name} PRIVATE etl freertos_kernel)
 
   if(NOT "${TARGET}" STREQUAL "Native")
-    target_link_libraries(${name} stm_hal)
+    target_link_libraries(${name} PRIVATE stm_hal)
   endif()
 
 endfunction()
 
-add_app(src
+# The application uses the HAL, so it is not built on Native.
+if(NOT "${TARGET}" STREQUAL "Native")
+  add_app(src
 
-main.cpp
-src/constants.hpp
+  main.cpp
+  constants.hpp
 
-src/task-fsm.cpp
-src/task-fsm.hpp
+  task-fsm.cpp
+  task-fsm.hpp
 
-src/task-command.cpp
-src/task-command.hpp
+  task-command.cpp
+  task-command.hpp
 
-src/task-telem.cpp
-src/task-telem.hpp
+  task-telem.cpp
+  task-telem.hpp
 
-src/driver-bms.cpp
+  driver-uart.cpp
 
-src/driver-uart.cpp
-
-src/driver-bus.cpp
-)
+  driver-bus.cpp
+  )
+endif()
