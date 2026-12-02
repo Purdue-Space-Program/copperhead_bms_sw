@@ -5,6 +5,7 @@
 #include <optional>
 
 // our custom headers
+#include "bench.hpp"
 #include "constants.hpp"
 #include "driver-bus.hpp"
 #include "task-command.hpp"
@@ -53,11 +54,13 @@ void vTaskFSM(void* parameters)
 	    xQueueCreateStatic(COMMAND_QUEUE_SIZE, sizeof(commandPacket), commandStorage, &commandQueueBuffer);
 
 	// create and schedule helper tasks
-	xTaskCreateStatic(vTaskTelemSender, "this guy sends telemetry", kTelemStackWords, telemQueue, vTaskTelemSenderPriority,
-	                  telemStack, &telemTcb);
+	TaskHandle_t telemTask = xTaskCreateStatic(vTaskTelemSender, "this guy sends telemetry", kTelemStackWords, telemQueue,
+	                                           vTaskTelemSenderPriority, telemStack, &telemTcb);
 
 	xTaskCreateStatic(vTaskCommandRead, "Command Listener", kCommandStackWords, commandQueue, vTaskCommandListenerPriority,
 	                  commandStack, &commandTcb);
+
+	bench::start(telemTask);
 
 	for (;;) // FOR... EVER!
 	{
@@ -103,6 +106,8 @@ void vTaskFSM(void* parameters)
 		}
 
 		static_cast<void>(dequeueCommand(commandQueue));
+
+		bench::tick();
 
 		watchdog::checkIn(watchdog::Task::Fsm);
 		watchdog::serviceIfAllAlive();

@@ -44,7 +44,14 @@ if(NOT "${TARGET}" STREQUAL "Native")
   driver-uart.cpp
 
   driver-bus.cpp
+
+  bench.cpp
+  bench.hpp
   )
 
   target_link_libraries(src PRIVATE platform)
+
+  if(DEFINED PLATFORM_BENCH AND NOT "${PLATFORM_BENCH}" STREQUAL "")
+    target_compile_definitions(src PRIVATE PLATFORM_BENCH=${PLATFORM_BENCH})
+  endif()
 endif()
