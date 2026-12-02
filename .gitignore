@@ -73,3 +73,4 @@ Makefile
 # documentation for my use
 documentation/
 *.md
+!README.md
