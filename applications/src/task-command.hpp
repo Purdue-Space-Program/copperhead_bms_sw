@@ -1,6 +1,7 @@
+#pragma once
+
 #include "FreeRTOS.h"
 #include "queue.h"
-#pragma once
 
 // each command is a commanded transition (orange arrows) on the state diagram
 enum command
@@ -17,6 +18,6 @@ struct commandPacket
 	command cmd;
 };
 
-void vTaskCommandRead(QueueHandle_t* commandQueue);
+void vTaskCommandRead(void* params);
 
 void sendToCommandListener(command);

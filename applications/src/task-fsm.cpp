@@ -10,6 +10,21 @@
 #include "task-command.hpp"
 #include "task-fsm.hpp" //this is where states are defined
 #include "task-telem.hpp"
+#include "watchdog.hpp"
+
+static StackType_t telemStack[kTelemStackWords];
+static StaticTask_t telemTcb;
+static StackType_t commandStack[kCommandStackWords];
+static StaticTask_t commandTcb;
+
+static uint8_t redlineVoltageStorage[REDLINE_QUEUE_SIZE * sizeof(double)];
+static StaticQueue_t redlineVoltageQueueBuffer;
+static uint8_t redlineCurrentStorage[REDLINE_QUEUE_SIZE * sizeof(double)];
+static StaticQueue_t redlineCurrentQueueBuffer;
+static uint8_t telemStorage[TELEM_QUEUE_SIZE * sizeof(telemPacket)];
+static StaticQueue_t telemQueueBuffer;
+static uint8_t commandStorage[COMMAND_QUEUE_SIZE * sizeof(commandPacket)];
+static StaticQueue_t commandQueueBuffer;
 
 // the routines we run in each state
 void faultRoutine(void);
@@ -28,20 +43,21 @@ void vTaskFSM(void* parameters)
 	static state currentState = SAFE; // init to safe
 	[[maybe_unused]] static state nextState;
 
-	QueueHandle_t redlineVoltageQueue = xQueueCreate(REDLINE_QUEUE_SIZE, sizeof(double));
-	QueueHandle_t redlineCurrentQueue = xQueueCreate(REDLINE_QUEUE_SIZE, sizeof(double));
+	QueueHandle_t redlineVoltageQueue =
+	    xQueueCreateStatic(REDLINE_QUEUE_SIZE, sizeof(double), redlineVoltageStorage, &redlineVoltageQueueBuffer);
+	QueueHandle_t redlineCurrentQueue =
+	    xQueueCreateStatic(REDLINE_QUEUE_SIZE, sizeof(double), redlineCurrentStorage, &redlineCurrentQueueBuffer);
 
-	QueueHandle_t telemQueue = xQueueCreate(TELEM_QUEUE_SIZE, sizeof(telemPacket));
-	QueueHandle_t commandQueue = xQueueCreate(COMMAND_QUEUE_SIZE, sizeof(commandPacket));
+	QueueHandle_t telemQueue = xQueueCreateStatic(TELEM_QUEUE_SIZE, sizeof(telemPacket), telemStorage, &telemQueueBuffer);
+	QueueHandle_t commandQueue =
+	    xQueueCreateStatic(COMMAND_QUEUE_SIZE, sizeof(commandPacket), commandStorage, &commandQueueBuffer);
 
 	// create and schedule helper tasks
-	StaticTask_t telemSenderTCB;
-	StackType_t telemSenderStack[TASK_STACK_SIZE];
-	xTaskCreateStatic((TaskFunction_t)vTaskTelemSender, "this guy sends telemetry", TASK_STACK_SIZE, telemQueue,
-	                  vTaskTelemSenderPriority, telemSenderStack, &telemSenderTCB);
+	xTaskCreateStatic(vTaskTelemSender, "this guy sends telemetry", kTelemStackWords, telemQueue, vTaskTelemSenderPriority,
+	                  telemStack, &telemTcb);
 
-	xTaskCreateStatic((TaskFunction_t)vTaskFSM, "FSM Manager", TASK_STACK_SIZE, commandQueue, vTaskTelemSenderPriority,
-	                  telemSenderStack, &telemSenderTCB);
+	xTaskCreateStatic(vTaskCommandRead, "Command Listener", kCommandStackWords, commandQueue, vTaskCommandListenerPriority,
+	                  commandStack, &commandTcb);
 
 	for (;;) // FOR... EVER!
 	{
@@ -85,6 +101,11 @@ void vTaskFSM(void* parameters)
 		{
 			nextState = FAULT;
 		}
+
+		static_cast<void>(dequeueCommand(commandQueue));
+
+		watchdog::checkIn(watchdog::Task::Fsm);
+		watchdog::serviceIfAllAlive();
 	}
 }
 

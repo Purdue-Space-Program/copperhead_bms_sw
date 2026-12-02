@@ -1,3 +1,5 @@
+#pragma once
+
 #include "FreeRTOS.h"
 #include "queue.h"
 
@@ -8,4 +10,4 @@ struct telemPacket
 	double cellVoltage[18];
 };
 
-void vTaskTelemSender(QueueHandle_t telemQueue);
+void vTaskTelemSender(void* params);

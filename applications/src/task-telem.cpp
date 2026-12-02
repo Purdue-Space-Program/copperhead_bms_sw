@@ -5,6 +5,17 @@
 #include "FreeRTOS.h"
 #include "queue.h"
 
-void vTaskTelemSender(QueueHandle_t telemQueue)
+#include "task-telem.hpp"
+#include "watchdog.hpp"
+
+void vTaskTelemSender(void* params)
 {
+	auto* queue = static_cast<QueueHandle_t>(params);
+	telemPacket pkt{};
+
+	for (;;)
+	{
+		watchdog::checkIn(watchdog::Task::Telem);
+		xQueueReceive(queue, &pkt, pdMS_TO_TICKS(watchdog::kCheckInPeriodMs));
+	}
 }

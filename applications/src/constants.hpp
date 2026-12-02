@@ -3,22 +3,24 @@
 #include <cstdint>
 
 // SOFTWARE CONSTANTS
-#define TASK_STACK_SIZE 512
+constexpr uint32_t kFsmStackWords = 512;
+constexpr uint32_t kTelemStackWords = 256;
+constexpr uint32_t kCommandStackWords = 256;
 
 // how long the FSM loop blocks on the command queue each pass, in ticks (ms)
 constexpr uint32_t kCommandWaitMs = 25;
 
 #define COMMAND_QUEUE_SIZE 64
-#define TELEM_QUEUE_SIZE 64
+#define TELEM_QUEUE_SIZE 1
 
 #define REDLINE_QUEUE_SIZE 32
 
 #define REDLINE_VOLTAGE_LIMIT 80
 #define REDLINE_CURRENT_LIMIT 80
 
-#define vTaskFSMPriority 10
-#define vTaskTelemSenderPriority 10
-#define vTaskCommandListenerPriority 10
+#define vTaskFSMPriority 2
+#define vTaskTelemSenderPriority 2
+#define vTaskCommandListenerPriority 2
 
 // HARDWARE CONSTANTS
 

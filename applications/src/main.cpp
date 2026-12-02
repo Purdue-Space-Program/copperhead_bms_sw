@@ -1,3 +1,6 @@
+#include "board.hpp"
+#include "fault.hpp"
+#include "watchdog.hpp"
 // freeRTOS includes
 #include "FreeRTOS.h"
 #include "portmacro.h"
@@ -9,14 +12,32 @@
 
 #define BOARD_ID 0 // valid ids: 0-3
 
+static StackType_t fsmStack[kFsmStackWords];
+static StaticTask_t fsmTcb;
+
 int main(void)
 {
-	// start hal
+	fault::captureBootReport();
 
-	// create FSM task TCB, stack buffer, and then spin up the task itself
-	StaticTask_t FSMTaskBuffer;
-	StackType_t FSMStackBuffer[TASK_STACK_SIZE];
-	xTaskCreateStatic(vTaskFSM, "FSM Manager", TASK_STACK_SIZE, nullptr, vTaskFSMPriority, FSMStackBuffer, &FSMTaskBuffer);
+	if (HAL_Init() != HAL_OK)
+	{
+		fault::raise(fault::Reason::BringUpFailed, static_cast<uint32_t>(fault::BringUpStep::Timebase));
+	}
+
+	watchdog::start();
+
+	board::clockInit();
+	watchdog::kick();
+	board::gpioInit();
+	watchdog::kick();
+	board::spi1Init();
+	watchdog::kick();
+	board::adc1Init();
+	watchdog::kick();
+
+	fault::checkOptionBytes();
+
+	xTaskCreateStatic(vTaskFSM, "FSM Manager", kFsmStackWords, nullptr, vTaskFSMPriority, fsmStack, &fsmTcb);
 
 	vTaskStartScheduler(); // starts scheduler
 

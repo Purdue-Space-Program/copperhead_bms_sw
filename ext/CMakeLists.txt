@@ -14,7 +14,7 @@ if(NOT "${TARGET}" STREQUAL "Native")
 endif()
 
 # FreeRTOS
-set(FREERTOS_HEAP 1 CACHE STRING "" FORCE)
+unset(FREERTOS_HEAP CACHE)
 
 if("${TARGET}" STREQUAL "STM32C031")
     set(FREERTOS_PORT "GCC_ARM_CM0" CACHE STRING "" FORCE)
@@ -29,6 +29,7 @@ target_include_directories(freertos_config SYSTEM
     # FreeRTOSConfig.h includes the device header via CMSIS_device_header
     INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/stm_device_cmsis/Include
     INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/cmsis/CMSIS/Core/Include
+    INTERFACE ${CMAKE_SOURCE_DIR}/platform
 )
 target_compile_definitions(freertos_config INTERFACE
     projCOVERAGE_TEST=0

@@ -26,7 +26,8 @@ enum class BringUpStep : uint8_t
 	Spi,
 	Adc,
 	Iwdg,
-	ClockMismatch
+	ClockMismatch,
+	Timebase
 };
 
 enum class ResetCause : uint8_t

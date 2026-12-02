@@ -45,4 +45,6 @@ if(NOT "${TARGET}" STREQUAL "Native")
 
   driver-bus.cpp
   )
+
+  target_link_libraries(src PRIVATE platform)
 endif()
