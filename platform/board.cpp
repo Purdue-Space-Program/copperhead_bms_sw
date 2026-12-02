@@ -120,6 +120,7 @@ void adc1Init()
 	adcHandle.Init.Resolution = ADC_RESOLUTION_12B;
 	adcHandle.Init.DataAlign = ADC_DATAALIGN_RIGHT;
 	adcHandle.Init.ScanConvMode = ADC_SCAN_DISABLE;
+	adcHandle.Init.NbrOfConversion = 1;
 	adcHandle.Init.EOCSelection = ADC_EOC_SINGLE_CONV;
 	adcHandle.Init.LowPowerAutoWait = DISABLE;
 	adcHandle.Init.LowPowerAutoPowerOff = DISABLE;

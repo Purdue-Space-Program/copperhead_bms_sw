@@ -57,3 +57,14 @@ if(NOT "${TARGET}" STREQUAL "Native")
     )
     target_link_libraries(adbms1818 PUBLIC adbms1818_core)
 endif()
+
+add_core_library(ina280_core ina280
+    ina280_scale.cpp
+)
+
+if(NOT "${TARGET}" STREQUAL "Native")
+    add_driver(ina280
+        ina280.cpp
+    )
+    target_link_libraries(ina280 PUBLIC ina280_core)
+endif()
