@@ -49,6 +49,7 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS true)
 
 add_subdirectory(ext)
+add_subdirectory(platform)
 add_subdirectory(drivers)
 add_subdirectory(hal)
 add_subdirectory(applications)

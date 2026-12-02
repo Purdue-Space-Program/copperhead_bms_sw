@@ -1,0 +1,4 @@
+InheritParentConfig: true
+Checks: '-performance-no-int-to-ptr'
+CheckOptions:
+  bugprone-reserved-identifier.AllowedIdentifiers: '__cxa_pure_virtual;_end'
