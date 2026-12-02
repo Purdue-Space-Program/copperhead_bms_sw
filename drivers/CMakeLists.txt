@@ -49,3 +49,11 @@ add_core_library(adbms1818_core adbms1818
     adbms1818_freshness.cpp
     adbms1818_device.cpp
 )
+
+if(NOT "${TARGET}" STREQUAL "Native")
+    add_driver(adbms1818
+        adbms1818_stm32_port.cpp
+        adbms1818.cpp
+    )
+    target_link_libraries(adbms1818 PUBLIC adbms1818_core)
+endif()

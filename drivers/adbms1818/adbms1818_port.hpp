@@ -25,7 +25,7 @@ class Adbms1818Port
 
   protected:
 	Adbms1818Port() = default;
-	virtual ~Adbms1818Port() = default;
+	~Adbms1818Port() = default;
 };
 
 } // namespace adbms1818
