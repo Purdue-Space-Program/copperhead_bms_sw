@@ -47,4 +47,5 @@ add_core_library(adbms1818_core adbms1818
     adbms1818_codec.cpp
     adbms1818_ntc.cpp
     adbms1818_freshness.cpp
+    adbms1818_device.cpp
 )
