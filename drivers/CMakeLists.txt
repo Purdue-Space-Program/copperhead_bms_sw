@@ -41,3 +41,10 @@ endfunction()
 # Driver libraries are added here by the driver implementation:
 #   add_core_library(...) on every target, then add_driver(...) inside
 #   if(NOT "${TARGET}" STREQUAL "Native").
+
+add_core_library(adbms1818_core adbms1818
+    adbms1818_pec.cpp
+    adbms1818_codec.cpp
+    adbms1818_ntc.cpp
+    adbms1818_freshness.cpp
+)
